@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReadyGo — Route Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1E7898; --navy-lt:#E6F3F8;
+  --steel:#5B97B5; --steel-lt:#EAF3F8;
+  --ice:#CBE3EE;
+  --coral:#9DB520; --coral-lt:#F4F8DC;
+  --dark:#183D38; --dark-lt:#E3EEEC;
+  --bg:#F0F4F5; --surface:#FFFFFF;
+  --border:#E4EAED; --text:#14242A; --muted:#7A9AA8;
+  --green:#00C07F; --green-lt:#E0F7EF; --green-dark:#007A52;
+  --olive:#6A8E35; --olive-lt:#EAF0DC;
+  --lavender:#8B7FD4; --lavender-lt:#EEEAFC;
+  --lime:#9DB520; --lime-dark:#4A5C0A;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+
+/* HEADER */
+.hdr{background:var(--dark);padding:0 22px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200;gap:12px}
+.logo-wrap{display:flex;align-items:baseline;gap:10px;flex-shrink:0}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:30px;color:#fff;letter-spacing:2px}
+.logo span{color:var(--green)}
+.tagline{font-size:10px;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:.1em}
+.vsw{display:flex;gap:3px;background:rgba(255,255,255,.07);padding:4px;border-radius:20px;flex-wrap:wrap}
+.vbtn{padding:5px 14px;border:none;background:transparent;color:rgba(255,255,255,.5);border-radius:16px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;transition:all .15s;white-space:nowrap}
+.vbtn.active{background:#fff;color:var(--dark)}
+.vbtn.vd1.active{background:var(--navy);color:#fff}
+.vbtn.vd2.active{background:var(--steel);color:#fff}
+.vbtn.vd3.active{background:var(--olive);color:#fff}
+.vbtn.vd4.active{background:var(--dark);color:#fff}
+
+/* LAYOUT */
+.main{max-width:1140px;margin:0 auto;padding:22px 16px}
+
+/* DRIVER SELECTOR */
+.ds-bar{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:18px;padding:12px 18px;margin-bottom:16px;flex-wrap:wrap;border:none}
+.ds-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.09em}
+.ds-btns{display:flex;gap:4px}
+.ds-btn{min-width:34px;height:30px;padding:0 10px;border-radius:15px;border:1.5px solid var(--border);background:var(--bg);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--muted);transition:all .15s}
+.ds-btn.active{background:var(--dark);border-color:var(--dark);color:#fff}
+.ds-hint{font-size:11px;color:var(--muted)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sc{background:var(--surface);border-radius:18px;padding:16px 18px;border:none}
+.sl{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;margin-bottom:6px}
+.sv{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1;color:var(--text)}
+.sv.cn{color:var(--navy)}.sv.cc{color:var(--lime)}.sv.cg{color:var(--green)}.sv.cs{color:var(--steel)}
+
+/* DRIVER COLUMNS */
+.dcols{display:grid;gap:14px;margin-bottom:16px}
+.dcol{background:var(--surface);border-radius:20px;overflow:hidden;border:none}
+.dch{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);border-left:4px solid transparent}
+.dch.d1{background:var(--navy-lt);border-left-color:var(--navy)}
+.dch.d2{background:var(--steel-lt);border-left-color:var(--steel)}
+.dch.d3{background:var(--olive-lt);border-left-color:var(--olive)}
+.dch.d4{background:var(--dark-lt);border-left-color:var(--dark)}
+.dcn{font-weight:700;font-size:14px}.dcc{font-size:11px;color:var(--muted);margin-top:1px}
+.opt-badge{padding:3px 10px;background:var(--green-lt);color:var(--green-dark);border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.03em}
+
+/* STOP LIST */
+.slist{padding:12px;display:flex;flex-direction:column;gap:8px;min-height:80px}
+.scard{background:var(--bg);border-radius:14px;padding:12px;position:relative;animation:fu .18s ease;border:none}
+.scard.complete{opacity:.5;background:var(--green-lt)}
+.snum{position:absolute;top:10px;right:10px;width:22px;height:22px;background:var(--dark);color:#fff;border-radius:50%;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sarrive{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--green);margin-bottom:1px}
+.sclient{font-weight:700;font-size:13px;margin-bottom:1px}
+.saddr{font-size:11px;color:var(--muted);margin-bottom:7px}
+.stags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.tag.svc{background:var(--steel-lt);color:#1A5A78}
+.tag.setup{background:var(--navy-lt);color:var(--navy)}
+.tag.evt{background:var(--lavender-lt);color:var(--lavender)}
+.dlbar{margin-top:7px;padding:5px 10px;border-radius:10px;font-size:10px;font-weight:700;display:flex;align-items:center;gap:5px}
+.dlbar.good{background:#D4F2EA;color:#005C42}
+.dlbar.tight{background:#FEF9C3;color:#854D0E}
+.dlbar.late{background:#FEE2E2;color:#991B1B}
+.empty{text-align:center;padding:28px 14px;color:var(--muted);font-size:12px}
+
+/* ADD BOOKING */
+.abs{background:var(--surface);border-radius:20px;overflow:hidden;border:none}
+.abh{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.abt{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px}
+.abs-sub{font-size:11px;color:var(--muted)}
+.abf{padding:18px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.s2{grid-column:span 2}
+label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.fhint{font-size:10px;color:var(--muted);margin-top:2px}
+input,select{padding:10px 13px;border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--bg);color:var(--text);outline:none;transition:border-color .15s;width:100%}
+input:focus,select:focus{border-color:var(--navy)}
+.sub-btn{padding:11px 18px;background:var(--dark);color:#fff;border:none;border-radius:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;transition:opacity .15s;width:100%}
+.sub-btn:hover{opacity:.85}
+
+/* DRIVER FULL VIEW */
+.dvw{max-width:480px;margin:0 auto}
+.dvwh{border-radius:20px;padding:20px 22px;color:#fff;margin-bottom:14px}
+.dvwh.d1{background:var(--navy)}.dvwh.d2{background:var(--steel)}.dvwh.d3{background:var(--olive)}.dvwh.d4{background:var(--dark)}
+.dvwt{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:3px}
+.dvws{font-size:12px;opacity:.8}
+.dvstop{background:var(--surface);border-radius:18px;padding:16px;margin-bottom:10px;position:relative;animation:fu .2s ease;border:none}
+.dvstop.enroute{outline:2px solid var(--green)}
+.dvstop.arrived{outline:2px solid var(--steel)}
+.dvstop.complete{background:var(--green-lt)}
+.dvo{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.dvtime{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--green);line-height:1;margin-bottom:3px}
+.dvclient{font-size:17px;font-weight:700;margin-bottom:2px}
+.dvaddr{font-size:12px;color:var(--muted);margin-bottom:10px}
+.dvdl{border-radius:12px;padding:10px 13px;margin-bottom:11px;font-size:12px}
+.dvdl.good{background:#D4F2EA;color:#005C42;border:1px solid #A8E4CF}
+.dvdl.tight{background:#FEF9C3;color:#854D0E;border:1px solid #FBBF24}
+.dvdl.late{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5}
+.dvdl-row{display:flex;justify-content:space-between;margin-bottom:3px}
+.dvdl-row:last-child{margin-bottom:0}
+.dvdl-l{font-weight:700}
+.dvacts{display:flex;gap:7px;flex-wrap:wrap}
+.abtn{padding:8px 16px;border:none;border-radius:20px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;transition:opacity .15s}
+.abtn:hover{opacity:.8}
+.abtn.maps{background:var(--navy-lt);color:var(--navy)}
+.abtn.enroute{background:var(--olive-lt);color:#3A5010}
+.abtn.arrived{background:var(--steel-lt);color:#1A5A78}
+.abtn.done{background:var(--green);color:#fff}
+.sbadge{position:absolute;top:14px;right:14px;padding:3px 10px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.sbadge.pending{background:#FEF9C3;color:#854D0E}
+.sbadge.enroute{background:var(--olive-lt);color:#3A5010}
+.sbadge.arrived{background:var(--steel-lt);color:#1A5A78}
+.sbadge.complete{background:var(--green-lt);color:var(--green-dark)}
+
+/* MISC */
+.view{display:none}.view.active{display:block}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--dark);color:#fff;padding:11px 22px;border-radius:20px;font-size:13px;font-weight:500;z-index:9999;transition:transform .28s ease;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){
+  .stats{grid-template-columns:1fr 1fr}
+  .abf{grid-template-columns:1fr 1fr}
+  .fg.s2{grid-column:span 2}
+  .tagline{display:none}
+}
+@media(max-width:440px){.abf{grid-template-columns:1fr}.fg.s2{grid-column:span 1}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo-wrap">
+    <div class="logo">Ready<span>Go</span></div>
+    <div class="tagline">by Inflate Louisville</div>
+  </div>
+  <div class="vsw" id="vsw"></div>
+</div>
+
+<div id="view-owner" class="view active">
+  <div class="main">
+    <div class="ds-bar">
+      <span class="ds-label">Active Drivers</span>
+      <div class="ds-btns" id="ds-btns"></div>
+      <div style="width:1px;height:28px;background:var(--border);margin:0 4px"></div>
+      <span class="ds-label">Day Starts</span>
+      <input type="time" id="day-start-input" value="07:30"
+        style="padding:6px 10px;border:1.5px solid var(--border);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;background:var(--bg);color:var(--text);outline:none;width:120px;border-color:var(--border)"
+        onchange="updateDayStart(this.value)">
+      <span class="ds-hint">First stop rounds to the next full hour</span>
+      <div style="width:1px;height:28px;background:var(--border);margin:0 4px"></div>
+      <span class="ds-label">Optimize by</span>
+      <div class="ds-btns" id="opt-mode-btns">
+        <button class="ds-btn active" id="opt-loc" style="min-width:auto;padding:0 12px;font-size:11px" onclick="setOptMode('location')">Location</button>
+        <button class="ds-btn" id="opt-evt" style="min-width:auto;padding:0 12px;font-size:11px" onclick="setOptMode('event')">Event Time</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="dcols" id="dcols"></div>
+    <div class="abs">
+      <div class="abh"><div class="abt">Add Booking</div><div class="abs-sub">Square auto-import coming soon</div></div>
+      <div class="abf">
+        <div class="fg"><label>Client Name</label><input id="f-client" placeholder="Smith Birthday Party"></div>
+        <div class="fg s2"><label>Delivery Address</label><input id="f-address" placeholder="1234 Maple St, Louisville, KY"></div>
+        <div class="fg"><label>Assign Driver</label><select id="f-driver"></select></div>
+        <div class="fg"><label>Service Type</label>
+          <select id="f-service" onchange="toggleCustomService(this)">
+            <option>Bounce House</option>
+            <option>Balloons</option>
+            <option>Bounce House + Balloons</option>
+            <option>Water Slide</option>
+            <option value="custom">Custom...</option>
+          </select>
+          <input type="text" id="f-service-custom" placeholder="Describe the service..." style="display:none;margin-top:6px">
+        </div>
+        <div class="fg"><label>Setup Time (min)</label><input type="number" id="f-setup" value="30" min="10" max="180"></div>
+        <div class="fg">
+          <label>Event Start Time</label>
+          <input type="time" id="f-event" value="12:00">
+        </div>
+        <div class="fg">
+          <label>Finish Before Event (min)</label>
+          <select id="f-buffer">
+            <option value="30">30 min before</option>
+            <option value="45">45 min before</option>
+            <option value="60" selected>60 min before</option>
+            <option value="90">90 min before</option>
+            <option value="120">2 hrs before</option>
+          </select>
+          <span class="fhint">How early to finish setup</span>
+        </div>
+        <div class="fg"><label>&nbsp;</label><button class="sub-btn" onclick="addBooking()">+ Add Booking</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-driver1" class="view"></div>
+<div id="view-driver2" class="view"></div>
+<div id="view-driver3" class="view"></div>
+<div id="view-driver4" class="view"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function toggleCustomService(sel){
+  const custom=document.getElementById('f-service-custom');
+  custom.style.display=sel.value==='custom'?'block':'none';
+  if(sel.value==='custom')custom.focus();
+}
+
+const WAREHOUSE = {lat:38.2527,lng:-85.7585};
+let START_HR  = 7.5;
+const AVG_DRIVE = 13;
+const BUFFER_HR = 1;
+
+const DMETA = [
+  {label:'Driver 1',cls:'d1'},{label:'Driver 2',cls:'d2'},
+  {label:'Driver 3',cls:'d3'},{label:'Driver 4',cls:'d4'},
+];
+
+let activeDrivers = 2;
+let currentView   = 'owner';
+let nextId        = 8;
+
+let bookings = [
+  {id:1,client:'Martinez Birthday',    address:'4502 Shelbyville Rd, Louisville',  lat:38.2422,lng:-85.6168,service:'Bounce House',           setup:30,eventStart:'11:00',buffer:60, driver:1,status:'pending'},
+  {id:2,client:'Highlands Block Party',address:'2318 Bardstown Rd, Louisville',    lat:38.2365,lng:-85.7152,service:'Bounce House + Balloons',setup:45,eventStart:'13:00',buffer:90, driver:1,status:'pending'},
+  {id:3,client:'Thompson Grad Party',  address:'9201 Taylorsville Rd, Louisville', lat:38.2006,lng:-85.5638,service:'Water Slide',            setup:40,eventStart:'14:00',buffer:45, driver:1,status:'pending'},
+  {id:4,client:'Park Arts Festival',   address:'1340 Story Ave, Louisville',       lat:38.2489,lng:-85.5379,service:'Balloons',              setup:20,eventStart:'10:00',buffer:30, driver:2,status:'pending'},
+  {id:5,client:'Corporate Picnic',     address:'6000 Dutchmans Ln, Louisville',    lat:38.2492,lng:-85.6587,service:'Bounce House',           setup:35,eventStart:'13:30',buffer:60, driver:2,status:'pending'},
+  {id:6,client:'Rivera Sweet 16',      address:'7832 Preston Hwy, Louisville',     lat:38.1381,lng:-85.5791,service:'Bounce House + Balloons',setup:45,eventStart:'15:00',buffer:120,driver:2,status:'pending'},
+];
+
+// ── HELPERS ────────────────────────────────────────────────
+function dist(a,b){return Math.sqrt(Math.pow(a.lat-b.lat,2)+Math.pow(a.lng-b.lng,2))}
+function toDec(s){if(!s)return null;const[h,m]=s.split(':').map(Number);return h+m/60}
+function fmt(d){
+  let h=Math.floor(d),m=Math.round((d-h)*60);
+  if(m>=60){h++;m=0}
+  return `${h>12?h-12:h||12}:${m.toString().padStart(2,'0')} ${h>=12?'PM':'AM'}`
+}
+
+function calcSchedule(stops){
+  let cur=START_HR;
+  return stops.map((stop,i)=>{
+    cur+=AVG_DRIVE/60;
+    if(i===0){const h=Math.floor(cur);cur=(cur===h)?cur:h+1;}
+    const arrive=cur, complete=arrive+stop.setup/60;
+    cur=complete;
+    let dl=null;
+    if(stop.eventStart){
+      const bufferHr=(stop.buffer||60)/60;
+      const evtDec=toDec(stop.eventStart);
+      const doneby=evtDec-bufferHr;
+      const arriveby=doneby-stop.setup/60;
+      const status=complete<=doneby-0.25?'good':complete<=doneby?'tight':'late';
+      dl={evtStr:fmt(evtDec),donebyStr:fmt(doneby),arrivebyStr:fmt(arriveby),bufferMin:stop.buffer||60,status};
+    }
+    return{arriveStr:fmt(arrive),completeStr:fmt(complete),dl};
+  });
+}
+
+// ── OPTIMIZE ───────────────────────────────────────────────
+let optMode = 'location';
+
+function setOptMode(mode){
+  optMode = mode;
+  document.getElementById('opt-loc').classList.toggle('active', mode==='location');
+  document.getElementById('opt-evt').classList.toggle('active', mode==='event');
+  autoOptimizeAll();
+  render();
+}
+
+// ── OPTIMIZE BY LOCATION (nearest neighbor) ────────────────
+function optimizeByLocation(dNum){
+  const stops = bookings.filter(b=>b.driver===dNum);
+  if(stops.length<2) return;
+  let cur=WAREHOUSE, remaining=[...stops], ordered=[];
+  while(remaining.length){
+    const nearest=remaining.reduce((a,b)=>dist(cur,b)<dist(cur,a)?b:a);
+    ordered.push(nearest); cur=nearest;
+    remaining=remaining.filter(s=>s.id!==nearest.id);
+  }
+  bookings=[...bookings.filter(b=>b.driver!==dNum),...ordered];
+}
+
+// ── OPTIMIZE BY EVENT TIME (earliest deadline first) ────────
+function optimizeByEvent(dNum){
+  const stops = bookings.filter(b=>b.driver===dNum);
+  if(stops.length<2) return;
+  // Stops with no event time go last, sorted by distance among themselves
+  const withDeadline = stops
+    .filter(s=>s.eventStart)
+    .sort((a,b)=>toDec(a.eventStart)-toDec(b.eventStart));
+  const noDeadline = stops.filter(s=>!s.eventStart);
+  // Nearest-neighbor the no-deadline stops from the last deadline stop
+  let cur = withDeadline.length ? withDeadline[withDeadline.length-1] : WAREHOUSE;
+  let remaining=[...noDeadline], ordered=[];
+  while(remaining.length){
+    const nearest=remaining.reduce((a,b)=>dist(cur,b)<dist(cur,a)?b:a);
+    ordered.push(nearest); cur=nearest;
+    remaining=remaining.filter(s=>s.id!==nearest.id);
+  }
+  bookings=[...bookings.filter(b=>b.driver!==dNum),...withDeadline,...ordered];
+}
+
+function smartOptimize(dNum){
+  optMode==='event' ? optimizeByEvent(dNum) : optimizeByLocation(dNum);
+}
+
+function updateDayStart(val){
+  if(!val)return;
+  START_HR=toDec(val);
+  autoOptimizeAll();
+  render();
+}
+
+function autoOptimizeAll(){
+  for(let d=1;d<=activeDrivers;d++) smartOptimize(d);
+}
+
+// ── ADD BOOKING ────────────────────────────────────────────
+function addBooking(){
+  const client=document.getElementById('f-client').value.trim();
+  const addr=document.getElementById('f-address').value.trim();
+  if(!client||!addr){showToast('Enter client name and address');return}
+  const sel=document.getElementById('f-service');
+  const serviceVal=sel.value==='custom'
+    ?document.getElementById('f-service-custom').value.trim()||'Custom'
+    :sel.value;
+  const dNum=parseInt(document.getElementById('f-driver').value);
+  bookings.push({
+    id:nextId++,client,address:addr,
+    lat:38.18+Math.random()*0.13,lng:-85.82+Math.random()*0.27,
+    service:serviceVal,
+    setup:parseInt(document.getElementById('f-setup').value)||30,
+    eventStart:document.getElementById('f-event').value,
+    buffer:parseInt(document.getElementById('f-buffer').value)||60,
+    driver:dNum,status:'pending'
+  });
+  document.getElementById('f-client').value='';
+  document.getElementById('f-address').value='';
+  autoOptimizeAll();
+  showToast(`${client} added — route auto-optimized!`);
+  render();
+}
+
+// ── STATUS ─────────────────────────────────────────────────
+function updateStatus(id,s){
+  bookings=bookings.map(b=>b.id===id?{...b,status:s}:b);
+  showToast({enroute:'En route 🚗',arrived:'Arrived 📍',complete:'Complete ✅'}[s]||'Updated');
+  render();
+}
+function openMaps(a){window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(a)}`,'_blank')}
+
+// ── SET DRIVERS ────────────────────────────────────────────
+function setDrivers(n){
+  bookings=bookings.map(b=>b.driver>n?{...b,driver:1}:b);
+  activeDrivers=n;
+  const vNum=parseInt(currentView.replace('driver',''));
+  if(!isNaN(vNum)&&vNum>n)switchView('owner');
+  autoOptimizeAll();
+  render();
+}
+
+// ── SWITCH VIEW ────────────────────────────────────────────
+function switchView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById(`view-${v}`);
+  if(el)el.classList.add('active');
+  currentView=v;
+  buildVSW();
+}
+
+// ── RENDER HEADER ──────────────────────────────────────────
+function buildVSW(){
+  let h=`<button class="vbtn ${currentView==='owner'?'active':''}" onclick="switchView('owner')">Owner</button>`;
+  for(let i=1;i<=activeDrivers;i++)
+    h+=`<button class="vbtn vd${i} ${currentView===`driver${i}`?'active':''}" onclick="switchView('driver${i}')">Driver ${i}</button>`;
+  document.getElementById('vsw').innerHTML=h;
+}
+
+function buildDS(){
+  let h='';
+  for(let i=1;i<=4;i++)h+=`<button class="ds-btn ${activeDrivers===i?'active':''}" onclick="setDrivers(${i})">${i}</button>`;
+  document.getElementById('ds-btns').innerHTML=h;
+  const sel=document.getElementById('f-driver');
+  if(sel){sel.innerHTML='';for(let i=1;i<=activeDrivers;i++)sel.innerHTML+=`<option value="${i}">Driver ${i}</option>`}
+}
+
+// ── RENDER STATS ───────────────────────────────────────────
+function renderStats(){
+  const total=bookings.length;
+  const done=bookings.filter(b=>b.status==='complete').length;
+  const pending=bookings.filter(b=>b.status!=='complete').length;
+
+  // count at-risk stops
+  let atRisk=0;
+  for(let d=1;d<=activeDrivers;d++){
+    const stops=bookings.filter(b=>b.driver===d);
+    const sched=calcSchedule(stops);
+    sched.forEach(s=>{if(s.dl&&s.dl.status==='late')atRisk++});
+  }
+
+  document.getElementById('stats').innerHTML=`
+    <div class="sc"><div class="sl">Total Stops</div><div class="sv cn">${total}</div></div>
+    <div class="sc"><div class="sl">Completed</div><div class="sv cg">${done}</div></div>
+    <div class="sc"><div class="sl">Remaining</div><div class="sv cs">${pending}</div></div>
+    <div class="sc"><div class="sl">At Risk</div><div class="sv cc">${atRisk}</div></div>
+  `;
+}
+
+// ── RENDER OWNER COLUMNS ───────────────────────────────────
+function renderOwnerCols(){
+  const container=document.getElementById('dcols');
+  const cols=activeDrivers===1?'1fr':activeDrivers===2?'1fr 1fr':activeDrivers===3?'1fr 1fr 1fr':'1fr 1fr';
+  container.style.gridTemplateColumns=cols;
+
+  let html='';
+  for(let d=1;d<=activeDrivers;d++){
+    const stops=bookings.filter(b=>b.driver===d);
+    const sched=calcSchedule(stops);
+    const meta=DMETA[d-1];
+
+    const cards=stops.length===0
+      ?'<div class="empty">No stops assigned yet</div>'
+      :stops.map((stop,i)=>{
+          const s=sched[i];
+          let dl='';
+          if(s.dl){
+            const icon=s.dl.status==='good'?'✓':s.dl.status==='tight'?'⚡':'⚠';
+            const txt=s.dl.status==='good'
+              ?`On track — finish by ${s.dl.donebyStr} (${s.dl.bufferMin}m buffer)`
+              :s.dl.status==='tight'
+              ?`Tight — must finish by ${s.dl.donebyStr} (${s.dl.bufferMin}m buffer)`
+              :`At risk — must finish by ${s.dl.donebyStr} (${s.dl.bufferMin}m buffer)`;
+            dl=`<div class="dlbar ${s.dl.status}">${icon} ${txt}</div>`;
+          }
+          return `<div class="scard ${stop.status==='complete'?'complete':''}">
+            <div class="snum">${i+1}</div>
+            <div class="sarrive">${s.arriveStr}</div>
+            <div class="sclient">${stop.client}</div>
+            <div class="saddr">${stop.address}</div>
+            <div class="stags">
+              <span class="tag svc">${stop.service}</span>
+              <span class="tag setup">${stop.setup}m setup</span>
+              ${stop.eventStart?`<span class="tag evt">Event @ ${fmt(toDec(stop.eventStart))}</span>`:''}
+            </div>
+            ${dl}
+          </div>`;
+        }).join('');
+
+    html+=`<div class="dcol">
+      <div class="dch ${meta.cls}">
+        <div><div class="dcn">${meta.label}</div><div class="dcc">${stops.length} stop${stops.length!==1?'s':''}</div></div>
+        <span class="opt-badge">⚡ Auto-optimized</span>
+      </div>
+      <div class="slist">${cards}</div>
+    </div>`;
+  }
+  container.innerHTML=html;
+}
+
+// ── RENDER DRIVER VIEW ─────────────────────────────────────
+function renderDriverViews(){
+  for(let d=1;d<=4;d++){
+    const container=document.getElementById(`view-driver${d}`);
+    if(!container)continue;
+
+    if(d>activeDrivers){container.innerHTML='';continue}
+
+    const stops=bookings.filter(b=>b.driver===d);
+    const sched=calcSchedule(stops);
+    const meta=DMETA[d-1];
+    const done=stops.filter(s=>s.status==='complete').length;
+    const wrap=sched.length?sched[sched.length-1].completeStr:'—';
+
+    const cards=stops.length===0
+      ?'<div style="background:var(--surface);border-radius:12px;padding:40px;text-align:center;color:var(--muted)">No stops assigned for today</div>'
+      :stops.map((stop,i)=>{
+          const s=sched[i];
+          let dlBlock='';
+          if(s.dl){
+            const icon=s.dl.status==='good'?'✓ On track':s.dl.status==='tight'?'⚡ Tight timing':'⚠ At risk';
+            dlBlock=`<div class="dvdl ${s.dl.status}">
+              <div class="dvdl-row"><span class="dvdl-l">${icon}</span><span style="font-size:10px;opacity:.75">${s.dl.bufferMin}min buffer</span></div>
+              <div class="dvdl-row"><span>Event starts</span><span style="color:var(--lavender);font-weight:700">${s.dl.evtStr}</span></div>
+              <div class="dvdl-row"><span>Finish setup by</span><span><b>${s.dl.donebyStr}</b></span></div>
+              <div class="dvdl-row"><span>Must arrive by</span><span><b>${s.dl.arrivebyStr}</b></span></div>
+            </div>`;
+          }
+          const acts=stop.status==='pending'
+            ?`<button class="abtn enroute" onclick="updateStatus(${stop.id},'enroute')">🚗 En Route</button>`
+            :stop.status==='enroute'
+            ?`<button class="abtn arrived" onclick="updateStatus(${stop.id},'arrived')">📍 Arrived</button>`
+            :stop.status==='arrived'
+            ?`<button class="abtn done" onclick="updateStatus(${stop.id},'complete')">✓ Mark Complete</button>`
+            :`<span style="font-size:13px;color:var(--green);font-weight:700">Done!</span>`;
+          return `<div class="dvstop ${stop.status}">
+            <span class="sbadge ${stop.status}">${stop.status}</span>
+            <div class="dvo">Stop ${i+1} of ${stops.length}</div>
+            <div class="dvtime">${s.arriveStr}</div>
+            <div class="dvclient">${stop.client}</div>
+            <div class="dvaddr">${stop.address}</div>
+            <div class="stags" style="margin-bottom:10px">
+              <span class="tag svc">${stop.service}</span>
+              <span class="tag setup">${stop.setup}m setup</span>
+            </div>
+            ${dlBlock}
+            <div class="dvacts">
+              <button class="abtn maps" onclick="openMaps('${stop.address.replace(/'/g,"\\'")}')">Open Maps</button>
+              ${acts}
+            </div>
+          </div>`;
+        }).join('');
+
+    container.innerHTML=`<div class="main"><div class="dvw">
+      <div class="dvwh ${meta.cls}">
+        <div class="dvwt">${meta.label} — Your Day</div>
+        <div class="dvws">${stops.length} stops · ${done} complete · Est. wrap ${wrap}</div>
+      </div>
+      ${cards}
+    </div></div>`;
+  }
+}
+
+// ── TOAST ──────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── MAIN RENDER ────────────────────────────────────────────
+function render(){
+  buildVSW();buildDS();
+  renderStats();renderOwnerCols();renderDriverViews();
+}
+
+// ── SQUARE FORM IMPORT ─────────────────────────────────────
+function checkURLImport(){
+  const params=new URLSearchParams(window.location.search);
+  const imported=params.get('import');
+  if(!imported)return;
+  try{
+    const b=JSON.parse(atob(imported));
+    b.id=nextId++;
+    b.lat=38.18+Math.random()*0.13;
+    b.lng=-85.82+Math.random()*0.27;
+    b.driver=1;
+    b.status='pending';
+    bookings.push(b);
+    autoOptimizeAll();
+    render();
+    showToast(`New booking from form — ${b.client} added!`);
+    // Clean URL
+    window.history.replaceState({},'',window.location.pathname);
+  }catch(e){console.log('Import error',e)}
+}
+
+autoOptimizeAll();
+render();
+checkURLImport();
+</script>
+</body>
+</html>
